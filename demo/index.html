@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>VisionReady · Synthetic stream lab</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="masthead"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">V</span>VisionReady</a><span class="version">0.1.0-alpha.1</span><span class="support">Synthetic Chromium evidence only</span></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">BORROWED STREAM · LOCAL MEASUREMENTS</p><h1>A clear report.<br>Your stream stays yours.</h1><p class="lede">Measure a video stream against explicit rules. Missing evidence stays unknown. This lab uses a generated pattern and never opens a camera.</p></div><aside class="scope"><span class="scope-label">What “OK” means</span><p>Only your required rules passed.</p><small>It does not establish camera quality, calibration or device readiness.</small></aside></section>
+    <div class="workspace">
+      <section class="panel source-panel" aria-labelledby="source-title"><div class="panel-heading"><span class="step">01</span><h2 id="source-title">Synthetic source</h2><span class="local-pill">LOCAL ONLY</span></div>
+        <div class="preview-wrap"><canvas id="source" width="320" height="240" aria-label="Generated test pattern"></canvas><span class="preview-label">320 × 240 · canvas stream</span></div>
+        <div class="source-controls"><label for="scene">Scene</label><select id="scene"><option value="pattern">Moving pattern</option><option value="dark">Dark pattern</option><option value="flat">Flat midgray</option><option value="clipped">Bright white</option></select></div>
+        <p class="fine" id="source-state">No stream open. The demo owns its synthetic source.</p>
+      </section>
+      <section class="panel profile-panel" aria-labelledby="profile-title"><div class="panel-heading"><span class="step">02</span><h2 id="profile-title">Explicit profile</h2></div>
+        <p class="section-note">Demonstration thresholds, not calibrated presets. Every displayed rule is required.</p>
+        <form id="profile-form">
+          <div class="fields">
+            <label>Minimum luma <span>encoded RGB, 0–255</span><input id="min-luma" type="number" min="0" max="255" step="1" value="50" required></label>
+            <label>Maximum dark fraction <span>fraction, 0–1</span><input id="max-dark" type="number" min="0" max="1" step=".05" value=".35" required></label>
+            <label>Maximum clipped fraction <span>fraction, 0–1</span><input id="max-clipped" type="number" min="0" max="1" step=".05" value=".25" required></label>
+            <label>Minimum presentation cadence <span>Hz, not sensor FPS</span><input id="min-cadence" type="number" min="0" max="60" step="1" value="8" required></label>
+            <label>Observation window <span>seconds, soft deadline</span><input id="duration" type="number" min=".25" max="10" step=".25" value="5" required></label>
+            <div class="fixed-rule"><span>Observed frame dimensions</span><strong>≥ 320 × 240 px</strong><small>Different from the sampled canvas size.</small></div>
+          </div>
+          <label class="toggle"><input id="use-profile" type="checkbox" checked> Apply this profile <span>Without it, the result stays UNKNOWN.</span></label>
+          <div class="actions"><button type="submit" id="start">Observe synthetic stream <span aria-hidden="true">↗</span></button><button type="button" id="cancel" class="secondary" disabled>Cancel</button></div>
+        </form>
+      </section>
+    </div>
+    <section class="panel report-panel" aria-labelledby="report-title"><div class="report-top"><div><p class="eyebrow">03 · OBSERVATION REPORT</p><h2 id="report-title">Waiting for an observation</h2></div><span id="overall" class="status" data-status="IDLE">NOT RUN</span></div>
+      <p id="summary" role="status" aria-live="polite">Choose a scene and run the local sample. No media leaves this page.</p>
+      <div class="progress-track" aria-hidden="true"><div id="progress"></div></div>
+      <div class="report-facts"><div><span>Samples</span><strong id="samples">—</strong></div><div><span>Observed cadence</span><strong id="cadence">—</strong></div><div><span>Interval variation</span><strong id="jitter">—</strong></div><div><span>Completion</span><strong id="completion">—</strong></div></div>
+      <div class="table-scroll"><table><caption>Configured rule results. Optional rules in the API remain visible but do not decide the overall status.</caption><thead><tr><th scope="col">Metric</th><th scope="col">Observed</th><th scope="col">Rule</th><th scope="col">Result</th></tr></thead><tbody id="metric-rows"><tr><td colspan="4" class="empty">No report yet.</td></tr></tbody></table></div>
+      <details><summary>Structured report</summary><pre id="json-report">No report yet.</pre></details>
+    </section>
+    <section class="limits"><h2>Read the boundary with the number.</h2><div><p><strong>Presentation timing</strong> describes frames presented by this browser. Display scheduling, callback gaps and page visibility affect it.</p><p><strong>Image statistics</strong> describe the last small sample. Flat content is not proof of blur; relative detail depends on scene and scale.</p><p><strong>This alpha</strong> has no physical-camera, permission, mobile, Firefox or WebKit validation. Unknown is a useful result, not a pass.</p></div></section>
+  </main>
+  <footer><span>VisionReady · MIT · No production dependencies</span><span>No camera access · No telemetry · No upload</span></footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
