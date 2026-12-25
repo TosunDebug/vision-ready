@@ -1,18 +1,46 @@
 # VisionReady
 
+[![CI](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Know whether a video stream meets your minimum brightness, size and frame cadence before your application relies on it. The script uses synthetic numbers; [install from the tagged source](#try-the-synthetic-lab) first:
+
+```js
+// dark.mjs: a nearly black stream at 30 Hz
+import { evaluateProfile } from '@tosundebug/vision-ready';
+
+const result = evaluateProfile(
+  { meanLuma: 12, presentationCadenceHz: 30 },
+  { version: 1, rules: {
+    meanLuma: { required: true, min: 50 },
+    presentationCadenceHz: { required: true, min: 10 }
+  } }
+);
+console.log('overall', result.status);
+for (const m of result.metrics) console.log(m.metric, m.value, m.status, m.reason);
+```
+
+```text
+$ node dark.mjs
+overall FAIL
+meanLuma 12 FAIL OUT_OF_RANGE
+presentationCadenceHz 30 OK IN_RANGE
+```
+
 **0.1.0-alpha.1 — caller-owned stream measurements and explicit profile evaluation.**
 
 VisionReady samples an existing video stream locally, reports what it observed, and evaluates the required rules you supply. It has a pure TypeScript/ESM core, an SSR-safe entry point and no production dependencies.
 
 This alpha's browser evidence is **synthetic Chromium only**. Physical cameras, camera permissions, mobile devices, Firefox and WebKit have not been validated. An OK result means the configured required rules passed; it does not establish camera readiness or calibrated image quality.
 
-[API reference](docs/API.md) · [Validation boundary](docs/VALIDATION.md) · [Türkçe](README.tr.md)
+[API reference](docs/API.md) · [Validation boundary](docs/VALIDATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Türkçe](README.tr.md)
 
 ## Try the synthetic lab
 
-From this source tree, with Node 22 or later:
+With Node 22 or later and Git:
 
 ~~~sh
+git clone --depth 1 --branch v0.1.0-alpha.1 https://github.com/TosunDebug/vision-ready.git
+cd vision-ready
 npm ci --ignore-scripts
 npm test
 npm run demo
@@ -20,12 +48,18 @@ npm run demo
 
 Open the loopback URL printed by the demo server. It defaults to port 4174. The demo generates a canvas stream; it never opens a camera or requests media permission. Choose a synthetic scene, edit visible thresholds, observe the result, or cancel. The demo owns and eventually stops its generated stream. The library only borrows it.
 
-This repository is an alpha source-release candidate. Registry publication is a separate step; the source build and local package workflow do not require a published npm version.
+This repository is an alpha source-release candidate. Registry publication is a separate step; the package is not on the npm registry yet. To use it in your own project (an existing directory next to the clone), build the archive from the tagged source and install that file:
 
-~~~sh
+```sh
+git clone --depth 1 --branch v0.1.0-alpha.1 https://github.com/TosunDebug/vision-ready.git
+cd vision-ready
+npm ci --ignore-scripts
 npm pack
-npm install /absolute/path/to/tosundebug-vision-ready-0.1.0-alpha.1.tgz
-~~~
+cd ../your-project
+npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.1.tgz
+```
+
+Do not use `npm install github:TosunDebug/vision-ready`: it exits successfully but installs no built `dist/`.
 
 ## Borrow a stream you already own
 
@@ -128,7 +162,7 @@ The source includes deterministic pixel/timing/profile tests, lifecycle ownershi
 After npm ci, reuse a matching installed Playwright browser cache or install Chromium for development:
 
 ~~~sh
-npx playwright install chromium
+npx --no-install playwright install chromium
 npm run test:browser
 node test/demo-probe.mjs
 ~~~
