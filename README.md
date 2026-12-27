@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Know whether a video stream meets your minimum brightness, size and frame cadence before your application relies on it. The script uses synthetic numbers; [install from the tagged source](#try-the-synthetic-lab) first:
+Know whether a video stream meets your minimum brightness, size and frame cadence before your application relies on it. The script uses synthetic numbers; [install the package](#install-from-the-github-release) first:
 
 ```js
 // dark.mjs: a nearly black stream at 30 Hz
@@ -34,6 +34,16 @@ This alpha's browser evidence is **synthetic Chromium only**. Physical cameras, 
 
 [API reference](docs/API.md) · [Validation boundary](docs/VALIDATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Türkçe](README.tr.md)
 
+## Install from the GitHub release
+
+Run this in your project with Node.js 22 or later. It downloads the built package from GitHub. The package is not on the npm registry yet.
+
+```sh
+npm install https://github.com/TosunDebug/vision-ready/releases/download/v0.1.0-alpha.1/tosundebug-vision-ready-0.1.0-alpha.1.tgz?download=1
+```
+
+SHA-256 `0a261331bbee64e6045a16ae42e9a0ab9076171665930e2079a6aeb17312c4e9`
+
 ## Try the synthetic lab
 
 With Node 22 or later and Git:
@@ -48,7 +58,7 @@ npm run demo
 
 Open the loopback URL printed by the demo server. It defaults to port 4174. The demo generates a canvas stream; it never opens a camera or requests media permission. Choose a synthetic scene, edit visible thresholds, observe the result, or cancel. The demo owns and eventually stops its generated stream. The library only borrows it.
 
-This repository is an alpha source-release candidate. Registry publication is a separate step; the package is not on the npm registry yet. To use it in your own project (an existing directory next to the clone), build the archive from the tagged source and install that file:
+Alternatively, build the package from the tagged source and install it in a sibling project directory.
 
 ```sh
 git clone --depth 1 --branch v0.1.0-alpha.1 https://github.com/TosunDebug/vision-ready.git

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Uygulamanız bir video akışına güvenmeden önce akışın asgari parlaklık, boyut ve kare sıklığı koşullarınızı karşılayıp karşılamadığını öğrenin. Betik yapay sayılar kullanır; önce [etiketli kaynaktan kurun](#sentetik-demoyu-çalıştırma):
+Uygulamanız bir video akışına güvenmeden önce akışın asgari parlaklık, boyut ve kare sıklığı koşullarınızı karşılayıp karşılamadığını öğrenin. Betik yapay sayılar kullanır; önce [paketi kurun](#github-sürümünden-kurulum):
 
 ```js
 // dark.mjs: neredeyse siyah, 30 Hz bir akış
@@ -33,6 +33,16 @@ VisionReady, uygulamanızın zaten sahip olduğu video akışından yerel ölç�
 Bu alfanın tarayıcı kanıtı yalnız **sentetik Chromium** akışına aittir. Gerçek kamera, kamera izni, mobil cihaz, Firefox veya WebKit doğrulanmış değildir. OK, yalnız yapılandırılmış zorunlu kuralların geçtiği anlamına gelir; kameranın işe hazır veya görüntünün kalibre edilmiş olduğu anlamına gelmez.
 
 [API ayrıntıları](docs/API.md) · [Doğrulama sınırı](docs/VALIDATION.md) · [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [English](README.md)
+
+## GitHub sürümünden kurulum
+
+Node.js 22 veya üstüyle proje dizininizde çalıştırın. Komut, derlenmiş paketi GitHub’dan indirir. Paket henüz npm kayıt dizininde yok.
+
+```sh
+npm install https://github.com/TosunDebug/vision-ready/releases/download/v0.1.0-alpha.1/tosundebug-vision-ready-0.1.0-alpha.1.tgz?download=1
+```
+
+SHA-256 `0a261331bbee64e6045a16ae42e9a0ab9076171665930e2079a6aeb17312c4e9`
 
 ## Sentetik demoyu çalıştırma
 
