@@ -1,8 +1,8 @@
 # VisionReady
 
-[![CI](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![npm alpha](https://img.shields.io/npm/v/%40tosundebug%2Fvision-ready/alpha?label=npm%20alpha)](https://www.npmjs.com/package/@tosundebug/vision-ready)
 
-Know whether a video stream meets your minimum brightness, size and frame cadence before your application relies on it. The script uses synthetic numbers; [install the package](#install-from-the-github-release) first:
+Know whether a video stream meets your minimum brightness, size and frame cadence before your application relies on it. [Install the package](#install), then save this synthetic example as `dark.mjs`.
 
 ```js
 // dark.mjs: a nearly black stream at 30 Hz
@@ -26,30 +26,30 @@ meanLuma 12 FAIL OUT_OF_RANGE
 presentationCadenceHz 30 OK IN_RANGE
 ```
 
-**0.1.0-alpha.1 — caller-owned stream measurements and explicit profile evaluation.**
+**0.1.0-alpha.2 — caller-owned stream measurements and explicit profile evaluation.**
 
 VisionReady samples an existing video stream locally, reports what it observed, and evaluates the required rules you supply. It has a pure TypeScript/ESM core, an SSR-safe entry point and no production dependencies.
 
 This alpha's browser evidence is **synthetic Chromium only**. Physical cameras, camera permissions, mobile devices, Firefox and WebKit have not been validated. An OK result means the configured required rules passed; it does not establish camera readiness or calibrated image quality.
 
-[API reference](docs/API.md) · [Validation boundary](docs/VALIDATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Türkçe](README.tr.md)
+[API reference](docs/API.md) · [Validation boundary](docs/VALIDATION.md) · [Contributing](https://github.com/TosunDebug/vision-ready/blob/main/CONTRIBUTING.md) · [Security](https://github.com/TosunDebug/vision-ready/security/policy) · [Türkçe](README.tr.md)
 
-## Install from the GitHub release
+## Install
 
-Run this in your project with Node.js 22 or later. It downloads the built package from GitHub. The package is not on the npm registry yet.
+In your project, run the following with Node.js 22 or later.
 
 ```sh
-npm install https://github.com/TosunDebug/vision-ready/releases/download/v0.1.0-alpha.1/tosundebug-vision-ready-0.1.0-alpha.1.tgz?download=1
+npm install @tosundebug/vision-ready@alpha
 ```
 
-SHA-256 `0a261331bbee64e6045a16ae42e9a0ab9076171665930e2079a6aeb17312c4e9`
+Alpha releases are published under the [`alpha` tag](https://www.npmjs.com/package/@tosundebug/vision-ready?activeTab=versions). The [GitHub releases page](https://github.com/TosunDebug/vision-ready/releases) also lists release archives.
 
 ## Try the synthetic lab
 
 With Node 22 or later and Git:
 
 ~~~sh
-git clone --depth 1 --branch v0.1.0-alpha.1 https://github.com/TosunDebug/vision-ready.git
+git clone --depth 1 https://github.com/TosunDebug/vision-ready.git
 cd vision-ready
 npm ci --ignore-scripts
 npm test
@@ -58,15 +58,15 @@ npm run demo
 
 Open the loopback URL printed by the demo server. It defaults to port 4174. The demo generates a canvas stream; it never opens a camera or requests media permission. Choose a synthetic scene, edit visible thresholds, observe the result, or cancel. The demo owns and eventually stops its generated stream. The library only borrows it.
 
-Alternatively, build the package from the tagged source and install it in a sibling project directory.
+To build a specific release locally, clone its tag and install the archive in a sibling project.
 
 ```sh
-git clone --depth 1 --branch v0.1.0-alpha.1 https://github.com/TosunDebug/vision-ready.git
+git clone --depth 1 --branch v0.1.0-alpha.2 https://github.com/TosunDebug/vision-ready.git
 cd vision-ready
 npm ci --ignore-scripts
 npm pack
 cd ../your-project
-npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.1.tgz
+npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.2.tgz
 ```
 
 Do not use `npm install github:TosunDebug/vision-ready`: it exits successfully but installs no built `dist/`.

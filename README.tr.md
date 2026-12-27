@@ -1,8 +1,8 @@
 # VisionReady
 
-[![CI](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/vision-ready/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![npm alpha](https://img.shields.io/npm/v/%40tosundebug%2Fvision-ready/alpha?label=npm%20alpha)](https://www.npmjs.com/package/@tosundebug/vision-ready)
 
-Uygulamanız bir video akışına güvenmeden önce akışın asgari parlaklık, boyut ve kare sıklığı koşullarınızı karşılayıp karşılamadığını öğrenin. Betik yapay sayılar kullanır; önce [paketi kurun](#github-sürümünden-kurulum):
+Uygulamanız bir video akışına güvenmeden önce akışın asgari parlaklık, boyut ve kare sıklığı koşullarınızı karşılayıp karşılamadığını öğrenin. [Paketi kurun](#kurulum) ve bu sentetik örneği `dark.mjs` adıyla kaydedin.
 
 ```js
 // dark.mjs: neredeyse siyah, 30 Hz bir akış
@@ -26,30 +26,30 @@ meanLuma 12 FAIL OUT_OF_RANGE
 presentationCadenceHz 30 OK IN_RANGE
 ```
 
-**0.1.0-alpha.1 — mevcut video akışını ölçme ve açık profil değerlendirme katmanı.**
+**0.1.0-alpha.2 — mevcut video akışını ölçme ve açık profil değerlendirme katmanı.**
 
 VisionReady, uygulamanızın zaten sahip olduğu video akışından yerel ölçüm alır. Belirttiğiniz zorunlu kuralları değerlendirir; ölçülemeyen değeri UNKNOWN olarak bırakır. TypeScript/ESM çekirdeği SSR ortamında yüklenebilir. Üretim bağımlılığı yoktur.
 
 Bu alfanın tarayıcı kanıtı yalnız **sentetik Chromium** akışına aittir. Gerçek kamera, kamera izni, mobil cihaz, Firefox veya WebKit doğrulanmış değildir. OK, yalnız yapılandırılmış zorunlu kuralların geçtiği anlamına gelir; kameranın işe hazır veya görüntünün kalibre edilmiş olduğu anlamına gelmez.
 
-[API ayrıntıları](docs/API.md) · [Doğrulama sınırı](docs/VALIDATION.md) · [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) · [English](README.md)
+[API ayrıntıları](docs/API.md) · [Doğrulama sınırı](docs/VALIDATION.md) · [Katkı](https://github.com/TosunDebug/vision-ready/blob/main/CONTRIBUTING.md) · [Güvenlik](https://github.com/TosunDebug/vision-ready/security/policy) · [English](README.md)
 
-## GitHub sürümünden kurulum
+## Kurulum
 
-Node.js 22 veya üstüyle proje dizininizde çalıştırın. Komut, derlenmiş paketi GitHub’dan indirir. Paket henüz npm kayıt dizininde yok.
+Proje dizininde Node.js 22 veya üstüyle şu komutu çalıştırın.
 
 ```sh
-npm install https://github.com/TosunDebug/vision-ready/releases/download/v0.1.0-alpha.1/tosundebug-vision-ready-0.1.0-alpha.1.tgz?download=1
+npm install @tosundebug/vision-ready@alpha
 ```
 
-SHA-256 `0a261331bbee64e6045a16ae42e9a0ab9076171665930e2079a6aeb17312c4e9`
+Alfa sürümleri [`alpha` etiketiyle](https://www.npmjs.com/package/@tosundebug/vision-ready?activeTab=versions) yayımlanır. Sürüm arşivlerini [GitHub sürümleri sayfasında](https://github.com/TosunDebug/vision-ready/releases) da bulabilirsiniz.
 
 ## Sentetik demoyu çalıştırma
 
 Node 22 veya üstü ve Git ile:
 
 ~~~sh
-git clone --depth 1 --branch v0.1.0-alpha.1 https://github.com/TosunDebug/vision-ready.git
+git clone --depth 1 https://github.com/TosunDebug/vision-ready.git
 cd vision-ready
 npm ci --ignore-scripts
 npm test
@@ -60,15 +60,15 @@ Terminalde yazdırılan yerel adresi açın. Varsayılan port 4174'tür. Demo, b
 
 Sentetik akışın sahibi demodur; işi bittiğinde kendi akışını durdurur. Kütüphane, kendisine verilen akışın track'lerini durdurmaz.
 
-Bu kaynak, alfa yayın adayıdır. npm yayını ayrı bir işlemdir. Paket henüz npm registry'de yok. Kendi projenizde (klonun yanındaki mevcut bir dizin) kullanmak için arşivi etiketli kaynaktan üretip o dosyayı kurun:
+Belirli bir sürümü yerelde derlemek için sürüm etiketini klonlayıp arşivi yan dizindeki projenize kurun.
 
 ```sh
-git clone --depth 1 --branch v0.1.0-alpha.1 https://github.com/TosunDebug/vision-ready.git
+git clone --depth 1 --branch v0.1.0-alpha.2 https://github.com/TosunDebug/vision-ready.git
 cd vision-ready
 npm ci --ignore-scripts
 npm pack
 cd ../your-project
-npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.1.tgz
+npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.2.tgz
 ```
 
 `npm install github:TosunDebug/vision-ready` kullanmayın: komut başarıyla biter ama derlenmiş `dist/` kurmaz.
