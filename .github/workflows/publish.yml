@@ -1,0 +1,92 @@
+name: Publish to npm
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: npm-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    if: github.repository == 'TosunDebug/vision-ready' && github.event.release.author.login == 'TosunDebug'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      channel: ${{ steps.check.outputs.channel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check the release against main and the last CI run
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW: ${{ github.event.release.prerelease }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          result="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&branch=main&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0].conclusion')"
+          test "$result" = success
+          node <<'NODE'
+          const { name, version } = require('./package.json')
+          if (name !== '@tosundebug/vision-ready' || process.env.GITHUB_REF !== 'refs/tags/v' + version) throw Error('Unexpected package or release tag')
+          const match = /^\d+\.\d+\.\d+(?:-(alpha|beta|rc)(?:\.\d+)?)?$/.exec(version)
+          if (!match || Boolean(match[1]) !== (process.env.PREVIEW === 'true')) throw Error('Check version and prerelease status')
+          require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT, 'channel=' + (match[1] || 'latest') + '\n')
+          NODE
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Pack the tested sources
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/package"
+          npm pack --pack-destination "$RUNNER_TEMP/package"
+          git diff --exit-code HEAD
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: npm-package
+          path: package
+      - name: Publish only the tested archive via npm trusted publishing
+        working-directory: package
+        env:
+          CHANNEL: ${{ needs.pack.outputs.channel }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(*.tgz)
+          test "${#files[@]}" -eq 1
+          case "$CHANNEL" in latest|alpha|beta|rc) ;; *) exit 1 ;; esac
+          tar -xOf "${files[0]}" package/package.json | node -e '
+            const {name, version} = JSON.parse(require("fs").readFileSync(0, "utf8"))
+            if (name !== "@tosundebug/vision-ready" || "refs/tags/v" + version !== process.env.GITHUB_REF) process.exit(1)'
+          npm publish "./${files[0]}" --ignore-scripts --access public --tag "$CHANNEL" --provenance
