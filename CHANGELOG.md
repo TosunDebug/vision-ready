@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.0-alpha.1 — source-release candidate
+## 0.1.0-alpha.2
+
+- Document npm installation with the `alpha` tag in English and Turkish.
+- Keep the source-build alternative and the camera validation limits.
+- Runtime behavior is unchanged.
+
+## 0.1.0-alpha.1 — initial alpha
 
 - Pure TypeScript/ESM image and presentation-timing summaries with explicit unknown results.
 - Caller-owned stream observation with cancellation, source/state checks and owned-resource cleanup.

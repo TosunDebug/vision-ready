@@ -1,4 +1,4 @@
-# API contract — 0.1.0-alpha.1
+# API contract — 0.1.0-alpha.2
 
 The public root ESM entry exports observeBorrowedStream, evaluateProfile, InvalidProfileError, METRIC_NAMES, summarizePixels, summarizeTiming and their TypeScript types. Subpath entries ./browser, ./profile and ./core expose their modules. Importing the package does not access a browser global; calling the browser adapter requires a document.
 
