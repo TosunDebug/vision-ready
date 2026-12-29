@@ -1,6 +1,6 @@
 {
   "name": "@tosundebug/vision-ready",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "description": "Explicit profile evaluation and local measurements for caller-owned video streams. Synthetic Chromium alpha.",
   "type": "module",
   "license": "MIT",

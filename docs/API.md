@@ -33,7 +33,7 @@ Invalid duration, stream shape/video-track count, missing document or invalid po
 | sampleCount | Delivered, accepted samples retained in this observation |
 | limitations | Explicit interpretation and alpha support limits |
 
-Completion values: complete, disposed, aborted, track_ended, track_unavailable, source_changed, hidden_page, missing_rvfc, playback_failed, no_pixel_sample, pixel_read_failed, invalid_metadata, dimensions_changed.
+Completion values: complete, disposed, aborted, track_ended, track_unavailable, source_changed, hidden_page, missing_rvfc, playback_failed, no_pixel_sample, pixel_read_failed, invalid_metadata, dimensions_changed, callback_failed.
 
 Every completion other than complete invalidates all measured profile values. It cannot pass a required rule using earlier good frames. At least six samples over 250 ms are needed before final image/dimension measurements become usable. A complete observation can therefore still be UNKNOWN. Reaching the 120-record cap completes the observation early.
 
