@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-alpha.4
+
+### English
+
+- Resolve frame callback registration exceptions as `callback_failed` with UNKNOWN and clean up adapter resources.
+
+### Türkçe
+
+- Kare callback kaydı hatalarında `callback_failed` ve UNKNOWN döndür, adaptör kaynaklarını temizle.
+
 ## 0.1.0-alpha.3
 
 - Observe stream track-change events and promptly invalidate a changed video source. Changes that emit no event can still be missed between boundaries.

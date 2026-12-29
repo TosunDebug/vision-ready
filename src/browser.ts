@@ -3,7 +3,7 @@ import { evaluateProfile, normalizeProfile, type Measurements, type ProfileEvalu
 
 export type Completion = 'complete' | 'disposed' | 'aborted' | 'track_ended' | 'track_unavailable' |
   'source_changed' | 'hidden_page' | 'missing_rvfc' | 'playback_failed' | 'no_pixel_sample' |
-  'pixel_read_failed' | 'invalid_metadata' | 'dimensions_changed';
+  'pixel_read_failed' | 'invalid_metadata' | 'dimensions_changed' | 'callback_failed';
 export interface ObservationReport {
   schemaVersion: 1; completion: Completion; readiness: Status; profileEvaluated: boolean;
   evaluation: ProfileEvaluation; measurements: Measurements;
@@ -111,7 +111,11 @@ export function observeBorrowedStream(stream: MediaStream, options: ObservationO
         width: metadata.width, height: metadata.height });
     } catch { finish('pixel_read_failed'); return; }
     if (frames.length >= 120) { finish('complete'); return; }
-    callbackId = video.requestVideoFrameCallback(onFrame);
+    requestNextFrame();
+  }
+  function requestNextFrame() {
+    try { callbackId = video.requestVideoFrameCallback(onFrame); }
+    catch { finish('callback_failed'); }
   }
   track.addEventListener('ended', onEnded);
   stream.addEventListener('addtrack', onTracksChanged);
@@ -130,7 +134,7 @@ export function observeBorrowedStream(stream: MediaStream, options: ObservationO
       deadline = setTimeout(() => finish(boundary() ?? 'complete'), duration);
       try {
         Promise.resolve(video.play()).then(() => {
-          if (!closed) callbackId = video.requestVideoFrameCallback(onFrame);
+          if (!closed) requestNextFrame();
         }, () => finish('playback_failed'));
       } catch { finish('playback_failed'); }
     }

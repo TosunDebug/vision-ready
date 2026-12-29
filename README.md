@@ -26,7 +26,7 @@ meanLuma 12 FAIL OUT_OF_RANGE
 presentationCadenceHz 30 OK IN_RANGE
 ```
 
-**0.1.0-alpha.3 — caller-owned stream measurements and explicit profile evaluation.**
+**0.1.0-alpha.4 — caller-owned stream measurements and explicit profile evaluation.**
 
 VisionReady samples an existing video stream locally, reports what it observed, and evaluates the required rules you supply. It has a pure TypeScript/ESM core, an SSR-safe entry point and no production dependencies.
 
@@ -61,12 +61,12 @@ Open the loopback URL printed by the demo server. It defaults to port 4174. The 
 To build a specific release locally, clone its tag and install the archive in a sibling project.
 
 ```sh
-git clone --depth 1 --branch v0.1.0-alpha.3 https://github.com/TosunDebug/vision-ready.git
+git clone --depth 1 --branch v0.1.0-alpha.4 https://github.com/TosunDebug/vision-ready.git
 cd vision-ready
 npm ci --ignore-scripts
 npm pack
 cd ../your-project
-npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.3.tgz
+npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.4.tgz
 ```
 
 Do not use `npm install github:TosunDebug/vision-ready`: it exits successfully but installs no built `dist/`.
@@ -184,3 +184,5 @@ These probes use fresh headless contexts and a loopback server. They grant no me
 MIT. Original implementation; no private application code or competitor source is included. TypeScript and Playwright are development tools, not production dependencies. Module packaging follows the [Node package documentation](https://nodejs.org/api/packages.html) and [npm package metadata documentation](https://docs.npmjs.com/cli/configuring-npm/package-json/).
 
 This alpha supplies measurements and explicit rule results. It does not provide a camera-opening helper, device selector, identity/health analysis, recording, upload, telemetry or calibrated presets.
+
+If registering a video frame callback throws, the observation resolves as `callback_failed` with UNKNOWN readiness and releases adapter-owned resources. The thrown message is not included in the report.

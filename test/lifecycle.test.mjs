@@ -84,6 +84,28 @@ test('completion cleans adapter resources and preserves caller stream', async ()
   assert.equal(f.track.readyState, 'live'); assert.ok(!JSON.stringify(result).includes('CANARY'));
   clean(f); handle.dispose(); clean(f);
 });
+test('a callback registration failure ends observation without leaking resources or error text', async () => {
+  const f = fixture(), handle = observeBorrowedStream(f.stream, { document: f.document });
+  await Promise.resolve();
+  f.video.requestVideoFrameCallback = () => { throw new Error('SENSITIVE_CALLBACK_ERROR'); };
+  try {
+    assert.doesNotThrow(() => f.video.emit(0));
+    const result = await handle.result;
+    assert.equal(result.completion, 'callback_failed');
+    assert.equal(result.readiness, 'UNKNOWN');
+    assert.ok(!JSON.stringify(result).includes('SENSITIVE_CALLBACK_ERROR'));
+    clean(f);
+  } finally { handle.dispose(); }
+});
+test('the initial callback registration failure also resolves without rejection', async () => {
+  const f = fixture();
+  f.video.requestVideoFrameCallback = () => { throw new Error('SENSITIVE_INITIAL_ERROR'); };
+  const result = await observeBorrowedStream(f.stream, { document: f.document }).result;
+  assert.equal(result.completion, 'callback_failed');
+  assert.equal(result.readiness, 'UNKNOWN');
+  assert.ok(!JSON.stringify(result).includes('SENSITIVE_INITIAL_ERROR'));
+  clean(f);
+});
 test('abort cancels callbacks without stopping borrowed tracks', async () => {
   const f = fixture(), abort = new AbortController();
   const handle = observeBorrowedStream(f.stream, { document: f.document, signal: abort.signal });
