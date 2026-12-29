@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-alpha.3
+
+- Observe stream track-change events and promptly invalidate a changed video source. Changes that emit no event can still be missed between boundaries.
+- Akış track değişikliği olayları dinlenir ve video kaynağı değişirse gözlem hemen geçersiz sayılır. Olay üretmeyen değişiklikler kontroller arasında kaçabilir.
+
 ## 0.1.0-alpha.2
 
 - Document npm installation with the `alpha` tag in English and Turkish.

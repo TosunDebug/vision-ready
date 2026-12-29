@@ -10,7 +10,7 @@ class TrackedTarget extends EventTarget {
 }
 function fixture(options = {}) {
   const track = new TrackedTarget();
-  Object.assign(track, { readyState: 'live', muted: false, enabled: true, stops: 0, constraints: 0,
+  Object.assign(track, { kind: 'video', readyState: 'live', muted: false, enabled: true, stops: 0, constraints: 0,
     stop() { this.stops++; this.readyState = 'ended'; },
     applyConstraints() { this.constraints++; },
     getSettings() { return { deviceId: 'SYNTHETIC_DEVICE_CANARY', groupId: 'SYNTHETIC_GROUP_CANARY', frameRate: 300 }; }
@@ -34,14 +34,46 @@ function fixture(options = {}) {
     getImageData(_x, _y, width, height) { if (options.pixelsFail) throw new Error('SYNTHETIC_PIXEL_ERROR'); const data = new Uint8ClampedArray(width * height * 4); for (let i = 0; i < data.length; i += 4) data.set([128, 128, 128, 255], i); return { data }; }
   }; } };
   document.createElement = tag => tag === 'video' ? video : canvas;
-  return { track, document, video, stream: { getVideoTracks: () => [...streamTracks] },
+  const stream = new TrackedTarget();
+  stream.getVideoTracks = () => [...streamTracks];
+  return { track, document, video, stream,
     callerSetEnabled(value) { enabled = value; }, callerSetTracks(value) { streamTracks = value; } };
 }
 function clean(f, expectedStops = 0) {
   assert.equal(f.track.stops, expectedStops); assert.equal(f.track.constraints, 0); assert.equal(f.track.enabledWrites, 0);
   assert.equal(f.video.srcObject, null); assert.equal(f.video.callbacks.size, 0);
-  assert.equal(f.track.count(), 0); assert.equal(f.document.count(), 0); assert.equal(f.video.pauses, 1);
+  assert.equal(f.track.count(), 0); assert.equal(f.stream.count(), 0); assert.equal(f.document.count(), 0); assert.equal(f.video.pauses, 1);
 }
+test('track removal invalidates observation even if restored before the next frame', async () => {
+  const f = fixture(), handle = observeBorrowedStream(f.stream, { document: f.document, durationMs: 1000 });
+  await Promise.resolve(); f.video.emit(0);
+  f.callerSetTracks([]); f.stream.dispatchEvent(Object.assign(new Event('removetrack'), { track: f.track }));
+  f.callerSetTracks([f.track]); f.stream.dispatchEvent(Object.assign(new Event('addtrack'), { track: f.track }));
+  const result = await Promise.race([handle.result, new Promise(resolve => setTimeout(() => resolve(null), 100))]);
+  if (!result) handle.dispose();
+  assert.equal(result?.completion, 'source_changed'); assert.equal(result.readiness, 'UNKNOWN'); clean(f);
+});
+test('delayed video track events invalidate even when membership is restored', async () => {
+  for (const type of ['removetrack', 'addtrack']) {
+    const f = fixture(), handle = observeBorrowedStream(f.stream, { document: f.document, durationMs: 1000 });
+    await Promise.resolve(); f.video.emit(0);
+    f.callerSetTracks([]);
+    f.callerSetTracks([f.track]);
+    f.stream.dispatchEvent(Object.assign(new Event(type), { track: f.track }));
+    const result = await Promise.race([handle.result, new Promise(resolve => setTimeout(() => resolve(null), 100))]);
+    if (!result) handle.dispose();
+    assert.equal(result?.completion, 'source_changed', type);
+    assert.equal(result.readiness, 'UNKNOWN'); clean(f);
+  }
+});
+test('audio track events preserve observation when video source is unchanged', async () => {
+  const f = fixture(), handle = observeBorrowedStream(f.stream, { document: f.document });
+  const audioTrack = { kind: 'audio' };
+  f.stream.dispatchEvent(Object.assign(new Event('addtrack'), { track: audioTrack }));
+  f.stream.dispatchEvent(Object.assign(new Event('removetrack'), { track: audioTrack }));
+  handle.dispose();
+  assert.equal((await handle.result).completion, 'disposed'); clean(f);
+});
 test('completion cleans adapter resources and preserves caller stream', async () => {
   const f = fixture(), handle = observeBorrowedStream(f.stream, { document: f.document, durationMs: 250 });
   await Promise.resolve();

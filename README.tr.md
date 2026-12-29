@@ -26,7 +26,7 @@ meanLuma 12 FAIL OUT_OF_RANGE
 presentationCadenceHz 30 OK IN_RANGE
 ```
 
-**0.1.0-alpha.2 — mevcut video akışını ölçme ve açık profil değerlendirme katmanı.**
+**0.1.0-alpha.3 — mevcut video akışını ölçme ve açık profil değerlendirme katmanı.**
 
 VisionReady, uygulamanızın zaten sahip olduğu video akışından yerel ölçüm alır. Belirttiğiniz zorunlu kuralları değerlendirir; ölçülemeyen değeri UNKNOWN olarak bırakır. TypeScript/ESM çekirdeği SSR ortamında yüklenebilir. Üretim bağımlılığı yoktur.
 
@@ -63,12 +63,12 @@ Sentetik akışın sahibi demodur; işi bittiğinde kendi akışını durdurur. 
 Belirli bir sürümü yerelde derlemek için sürüm etiketini klonlayıp arşivi yan dizindeki projenize kurun.
 
 ```sh
-git clone --depth 1 --branch v0.1.0-alpha.2 https://github.com/TosunDebug/vision-ready.git
+git clone --depth 1 --branch v0.1.0-alpha.3 https://github.com/TosunDebug/vision-ready.git
 cd vision-ready
 npm ci --ignore-scripts
 npm pack
 cd ../your-project
-npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.2.tgz
+npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.3.tgz
 ```
 
 `npm install github:TosunDebug/vision-ready` kullanmayın: komut başarıyla biter ama derlenmiş `dist/` kurmaz.
@@ -131,7 +131,7 @@ Varsayılan süre 5000 ms, izin verilen aralık 250–10000 ms'dir. Başlangıç
 
 abort/dispose, gizlenen sayfa, değişen kaynak, kapanan veya kullanılamayan track, oynatma ve piksel okuma hatası yapılandırılmış UNKNOWN raporuyla sonuçlanır. Daha önce alınmış iyi örnekler bu sonlanmaları OK'ye çeviremez. dispose tekrar çağrılabilir.
 
-Seçilen video track'inin kimliği her karede ve süre sonunda kontrol edilir. Bu sınırlarda görülen ekleme/çıkarma/değiştirme source_changed üretir. İki gözlem arasında olup geri alınan bir değişikliğin mutlaka yakalanacağı iddia edilmez.
+Seçilen video track'inin kimliği her karede ve süre sonunda kontrol edilir. Herhangi bir video track'i için gelen addtrack veya removetrack olayı, liste eski hâline dönmüş olsa bile source_changed üretir. Yalnızca ses track'i olayları, video kaynağı değişmemişse gözlemi sonlandırmaz. Olay üretmeyen ve iki kontrol arasında geri alınan değişiklikler algılanmayabilir.
 
 Ham piksel, video, ses, cihaz etiketi/kimliği veya stream nesnesi rapora konmaz. Üretim kodunda ağ, kayıt, telemetri veya konsola veri yazma yolu yoktur. Demo da yalnız yerel sentetik içerik kullanır.
 

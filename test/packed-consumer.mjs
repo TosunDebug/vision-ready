@@ -31,13 +31,15 @@ function source() {
     return { data };
   } }; } };
   document.createElement = name => name === 'video' ? video : canvas;
-  return { track, video, document, mutations, stream: { getVideoTracks: () => [...selected] },
+  const stream = new Target();
+  stream.getVideoTracks = () => [...selected];
+  return { track, video, document, mutations, stream,
     removeSource() { selected = []; }, disable() { enabled = false; },
     frame(index) { const entry = pending.entries().next().value; if (!entry) return;
       const [id, fn] = entry; pending.delete(id);
       fn(index * 50, { presentationTime: index * 50, presentedFrames: index + 1, width: 320, height: 240 });
     },
-    clean() { return video.srcObject === null && pending.size === 0 && document.count() === 0 && track.count() === 0 &&
+    clean() { return video.srcObject === null && pending.size === 0 && document.count() === 0 && track.count() === 0 && stream.count() === 0 &&
       video.pauseCalls === 1 && Object.values(mutations).every(count => count === 0); }
   };
 }

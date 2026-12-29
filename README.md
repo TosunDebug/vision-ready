@@ -26,7 +26,7 @@ meanLuma 12 FAIL OUT_OF_RANGE
 presentationCadenceHz 30 OK IN_RANGE
 ```
 
-**0.1.0-alpha.2 — caller-owned stream measurements and explicit profile evaluation.**
+**0.1.0-alpha.3 — caller-owned stream measurements and explicit profile evaluation.**
 
 VisionReady samples an existing video stream locally, reports what it observed, and evaluates the required rules you supply. It has a pure TypeScript/ESM core, an SSR-safe entry point and no production dependencies.
 
@@ -61,12 +61,12 @@ Open the loopback URL printed by the demo server. It defaults to port 4174. The 
 To build a specific release locally, clone its tag and install the archive in a sibling project.
 
 ```sh
-git clone --depth 1 --branch v0.1.0-alpha.2 https://github.com/TosunDebug/vision-ready.git
+git clone --depth 1 --branch v0.1.0-alpha.3 https://github.com/TosunDebug/vision-ready.git
 cd vision-ready
 npm ci --ignore-scripts
 npm pack
 cd ../your-project
-npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.2.tgz
+npm install ../vision-ready/tosundebug-vision-ready-0.1.0-alpha.3.tgz
 ```
 
 Do not use `npm install github:TosunDebug/vision-ready`: it exits successfully but installs no built `dist/`.
@@ -161,7 +161,7 @@ The default observation deadline is 5000 ms; accepted durations are 250–10000 
 
 Images retain aspect ratio inside a 64 × 48 canvas and must remain at least 3 × 3. Very narrow inputs that cannot meet those bounds remain unknown. The adapter retains at most 120 numeric timing records and one scalar image summary. It returns no raw pixel buffer, audio, frame, stream, device label or identifier.
 
-Source membership is checked at delivered-frame and deadline boundaries. An observed addition, removal or replacement of the selected video track yields source_changed. Transient changes that disappear between checks are not claimed to be detectable.
+Source membership is checked at delivered-frame and deadline boundaries. A delivered addtrack or removetrack event for any video track also yields source_changed, even if membership has already been restored. Audio-only events leave an unchanged video source alone. A change that emits no event and disappears between checks may still go undetected.
 
 The [Media Capture specification](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261210/) distinguishes track state and explicit stop behavior. The adapter checks state at the deadline as well as listening for ended; it does not rely on an ended event after the caller explicitly stops a track.
 
