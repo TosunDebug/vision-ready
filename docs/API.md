@@ -119,3 +119,5 @@ For N consecutive valid observations:
 The count describes missed observations, not diagnosed capture drops. The browser can present at a rate bounded by its display pipeline. No track setting or request cadence is substituted when observed timing is unavailable.
 
 The implementation interprets the [rVFC draft](https://wicg.github.io/video-rvfc/), [vendor guidance](https://web.dev/articles/requestvideoframecallback-rvfc) and [Media Capture lifecycle specification](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261210/) conservatively. API availability is detected at runtime; this alpha does not promise cross-browser support.
+
+The adapter checks video membership on delivered frames and at the deadline. A delivered `addtrack` or `removetrack` event for any video track ends the observation as source_changed, including when the current video list has already been restored. An audio event leaves an unchanged video source alone. Both listeners are removed on completion. A change that emits no event and disappears between checks may not be detected.

@@ -110,6 +110,12 @@ try {
         cancelled = observeBorrowedStream(stream, { durationMs: 2000, signal: abort.signal, profile });
         abortTimer = setTimeout(() => abort.abort(), 750);
         out.reports.push(await cancelled.result); out.trackStatesAfterObservations.push(track.readyState);
+        const delayed = observeBorrowedStream(stream, { durationMs: 2000, profile });
+        stream.removeTrack(track);
+        stream.addTrack(track);
+        stream.dispatchEvent(new MediaStreamTrackEvent('removetrack', { track }));
+        out.delayedVideoEvent = await delayed.result;
+        out.trackStatesAfterObservations.push(track.readyState);
         out.policyOutcomes = {
           absent: evaluateProfile({ meanLuma: 128 }).status,
           empty: evaluateProfile({ meanLuma: 128 }, { version: 1, rules: {} }).status,
@@ -153,6 +159,7 @@ try {
   check('normal configured required rules pass', normal.readiness === 'OK' && normal.profileEvaluated === true);
   check('abort completion', aborted.completion, 'aborted');
   check('abort stays UNKNOWN', aborted.timing.status, 'UNKNOWN');
+  check('synthetic delayed video event invalidates restored source', o.delayedVideoEvent.completion === 'source_changed' && o.delayedVideoEvent.readiness === 'UNKNOWN');
   check('caller track live after both observations', o.trackStatesAfterObservations.every(state => state === 'live'));
   check('adapter stop calls', o.adapterStops, 0);
   check('adapter applyConstraints calls', o.applyConstraintsCalls, 0);
@@ -177,7 +184,7 @@ try {
   if (browser) { await browser.close(); result.cleanup.browserClosed = true; }
   await new Promise(resolve => server.close(resolve)); result.cleanup.serverClosed = true;
   result.elapsedMs = performance.now() - started;
-  result.status = !result.unexpectedError && result.checks.length === 23 && result.checks.every(check => check.pass) ? 'PASS' : 'FAIL';
+  result.status = !result.unexpectedError && result.checks.length === 24 && result.checks.every(check => check.pass) ? 'PASS' : 'FAIL';
   await writeFile(outputPath, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
   console.log(JSON.stringify({ status: result.status, browser: result.browserVersion, checks: result.checks.length,
     passed: result.checks.filter(check => check.pass).length, samples: result.observation?.reports.map(report => report.sampleCount) }));

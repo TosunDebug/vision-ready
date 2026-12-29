@@ -38,6 +38,8 @@ export function observeBorrowedStream(stream: MediaStream, options: ObservationO
     if (callbackId !== null && available) video.cancelVideoFrameCallback(callbackId);
     if (deadline !== undefined) clearTimeout(deadline);
     track.removeEventListener('ended', onEnded);
+    stream.removeEventListener('addtrack', onTracksChanged);
+    stream.removeEventListener('removetrack', onTracksChanged);
     document.removeEventListener('visibilitychange', onVisibility);
     options.signal?.removeEventListener('abort', onAbort);
     video.pause(); video.srcObject = null;
@@ -81,6 +83,9 @@ export function observeBorrowedStream(stream: MediaStream, options: ObservationO
     return null;
   }
   function onEnded() { finish('track_ended'); }
+  function onTracksChanged(event: MediaStreamTrackEvent) {
+    if (event.track.kind === 'video' || !sourceUnchanged()) finish('source_changed');
+  }
   function onAbort() { finish('aborted'); }
   function onVisibility() { if (document.visibilityState === 'hidden') finish('hidden_page'); }
   function onFrame(_now: number, metadata: VideoFrameCallbackMetadata) {
@@ -109,6 +114,8 @@ export function observeBorrowedStream(stream: MediaStream, options: ObservationO
     callbackId = video.requestVideoFrameCallback(onFrame);
   }
   track.addEventListener('ended', onEnded);
+  stream.addEventListener('addtrack', onTracksChanged);
+  stream.addEventListener('removetrack', onTracksChanged);
   document.addEventListener('visibilitychange', onVisibility);
   options.signal?.addEventListener('abort', onAbort);
   const terminal = boundary();
