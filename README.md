@@ -179,6 +179,10 @@ node test/demo-probe.mjs
 
 These probes use fresh headless contexts and a loopback server. They grant no media permission and block external page requests. No automated probe uses your signed-in browser.
 
+## Paid companion
+
+[Camera Compare](https://tools.webboss.com.tr/tools/camera-compare) is a separate paid product. Measure frame rate, sharpness and QR reading distance on each device in the browser. Sales are not open yet. This repository stays free under the MIT license.
+
 ## License and scope
 
 MIT. Original implementation; no private application code or competitor source is included. TypeScript and Playwright are development tools, not production dependencies. Module packaging follows the [Node package documentation](https://nodejs.org/api/packages.html) and [npm package metadata documentation](https://docs.npmjs.com/cli/configuring-npm/package-json/).

@@ -138,3 +138,7 @@ Ham piksel, video, ses, cihaz etiketi/kimliği veya stream nesnesi rapora konmaz
 MIT lisanslı bu alfa, mevcut akış için küçük bir ölçüm ve kural katmanıdır. Gerçek cihaz uyumu ve sahada kamera hazırlığı ayrı doğrulama gerektirir.
 
 Video kare callback kaydı hata verirse gözlem `callback_failed` ve UNKNOWN ile tamamlanır, adaptöre ait kaynaklar temizlenir. Hata mesajı rapora yazılmaz.
+
+## Ücretli tamamlayıcı
+
+[Camera Compare](https://tools.webboss.com.tr/tr/tools/camera-compare) bu projeden ayrı, ücretli bir üründür. Tarayıcıda kare hızını, netliği ve karekod okuma uzaklığını ölç. Satış henüz açılmadı. Bu depo ücretsiz ve MIT lisanslı kalır.
